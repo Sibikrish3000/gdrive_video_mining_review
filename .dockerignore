@@ -1,0 +1,14 @@
+# Ignore Python virtual environment
+.venv
+# Ignore Python bytecode
+__pycache__/
+*.pyc
+# Ignore local development artifacts
+.env
+config/
+temp_video_cache/
+# Ignore Docker-related files
+Dockerfile
+docker-compose.yml
+# Ignore Git folder
+.git

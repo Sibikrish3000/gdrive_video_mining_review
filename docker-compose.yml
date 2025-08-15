@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  review-app:
+    build: .
+    container_name: gdrive_video_review
+    ports:
+      - "5000:5000"
+    
+    # The 'env_file' passes secrets from your local .env into the container
+    env_file:
+      - .env
+      
+    # The 'develop' section enables a high-speed development workflow
+    develop:
+      watch:
+        # When any of these files change, automatically sync them into the running container
+        - action: sync
+          path: ./app.py
+          target: /app/app.py
+        - action: sync
+          path: ./templates
+          target: /app/templates
+        - action: sync
+          path: ./static
+          target: /app/static
+        
+        # If we change our dependencies, automatically rebuild the whole image
+        - action: rebuild
+          path: ./requirements.txt
+        - action: rebuild
+          path: ./uv.lock
+          
+    # We still need volumes to persist the Google Auth token and video cache
+    # between container restarts.
+    volumes:
+      - ./config:/app/config
+      - ./temp_video_cache:/app/temp_video_cache

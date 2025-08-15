@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Review Tool</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Video Review Queue</h1>
+        
+        {% if video %}
+            <p class="counter">Video {{ current_video_index }} of {{ total_videos }}</p>
+            <div class="video-container">
+                <video id="review-video" controls autoplay muted playsinline>
+                    <source src="{{ url_for('serve_local_video', file_id=video.id) }}" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+            </div>
+            <p class="filename">{{ video.name }}</p>
+
+            <div class="action-buttons">
+                <form action="{{ url_for('handle_action', action_type='approve', file_id=video.id) }}" method="post">
+                    <button type="submit" class="approve">✔️ Approve (A)</button>
+                </form>
+                <form action="{{ url_for('handle_action', action_type='delete', file_id=video.id) }}" method="post">
+                    <button type="submit" class="delete">❌ Delete (D)</button>
+                </form>
+            </div>
+            <p class="shortcuts">Use keyboard shortcuts for speed: 'A' to Approve, 'D' to Delete.</p>
+        {% else %}
+            <div class="empty-queue">
+                <h2>🎉 The review queue is empty!</h2>
+                <p>Run your data mining pipeline to find more clips.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <script>
+        document.addEventListener('keydown', function(event) {
+            if (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA') return;
+            if (event.key.toLowerCase() === 'a') {
+                event.preventDefault();
+                document.querySelector('button.approve')?.form.submit();
+            } else if (event.key.toLowerCase() === 'd') {
+                event.preventDefault();
+                document.querySelector('button.delete')?.form.submit();
+            }
+        });
+    </script>
+</body>
+</html>
